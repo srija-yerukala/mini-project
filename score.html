@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Competency Diagnostic</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #8f0b72; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: auto; background: lch(83.48% 58.73 170 / 0.842); padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+    h2 { text-align: center; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; }
+    input[type="number"] { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { display: block; width: 100%; padding: 10px; background: #3f28a7ef; color: #fffffff5; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #21882f; }
+    .result { margin-top: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Competency Diagnostic</h2>
+    <div class="form-group">
+      <label for="communication">Communication (1-10):</label>
+      <input type="number" id="communication" min="1" max="10">
+    </div>
+    <div class="form-group">
+      <label for="problemSolving">Problem Solving (1-10):</label>
+      <input type="number" id="problemSolving" min="1" max="10">
+    </div>
+    <div class="form-group">
+      <label for="leadership">Leadership (1-10):</label>
+      <input type="number" id="leadership" min="1" max="10">
+    </div>
+    <div class="form-group">
+      <label for="technical">Technical Skills (1-10):</label>
+      <input type="number" id="technical" min="1" max="10">
+    </div>
+    <button onclick="submitScores()">Calculate Profile</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function submitScores() {
+      const communication = parseInt(document.getElementById('communication').value);
+      const problemSolving = parseInt(document.getElementById('problemSolving').value);
+      const leadership = parseInt(document.getElementById('leadership').value);
+      const technical = parseInt(document.getElementById('technical').value);
+
+      const response = await fetch('http://localhost:5000/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          communication,
+          problemSolving,
+          leadership,
+          technical
+        })
+      });
+
+      const data = await response.json();
+      document.getElementById('result').innerHTML = `
+        <h3>Profile Summary</h3>
+        <p>Total Score: ${data.total}</p>
+        <p>Profile: ${data.profile}</p>
+      `;
+    }
+  </script>
+</body>
+</html>
